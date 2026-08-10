@@ -1,6 +1,6 @@
 ## The Obligation Compliance Model
 The Obligation Compliance Model (OCM) Ontology  provides a formal framework to model, represent, and reason about obligations in usage control and compliance scenarios. 
-This ontology is expressed using OWL 2 and enhanced with SWRL rules to capture obligation execution logic.
+This ontology is expressed using OWL 2 and enhanced with SWRL rules/ SPARQL CONSTRUCT queries to capture obligation execution logic.
 
 ## Project Structure
 
