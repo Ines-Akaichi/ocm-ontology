@@ -1,0 +1,115 @@
+@prefix : <http://www.wu.ac.at/2026/obligation-core-model#>  .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <http://example.org#> .
+@prefix hc:    <http://wu.ac.at/domain/hospital-inpatient-care#> .
+@prefix gc: <http://www.wu.ac.at/2026/obligation-core-model#> .
+
+#################################################################
+# Ontology
+#################################################################
+
+<http://wu.ac.at/ocm/abox-111-1> a owl:Ontology ;
+    owl:imports <http://wu.ac.at/2026/obligation-compliance-model> .
+
+#################################################################
+# instances
+#################################################################
+
+
+:share rdf:type :Action .
+
+hc:Patient rdfs:subClassOf :Entity .
+hc:Doctor rdfs:subClassOf :Entity .
+
+hc:LabTest rdfs:subClassOf :Resource .
+hc:LabResult rdfs:subClassOf :Resource .
+hc:TreatmentPlan rdfs:subClassOf :Resource .
+
+:elapse :atTime "2026-01-08T12:30:00"^^xsd:dateTime ;
+        :numericAtTime 1767875400000 .
+
+ex:obligation-share-treatment-plan a :Obligation ;
+:obligationContent ex:obligation-content-share-treatment-plan ;
+:activationCondition ex:alice-waltz-lab-result-2026-01-08-12-30-00 .
+
+ex:obligation-content-share-treatment-plan a :TemporalAction ;
+:duration "P3DT0H0M"^^xsd:duration ;
+:numericDuration 259200000 ;
+:actionContent ex:action-content-share-treatment-plan .
+
+ex:action-content-share-treatment-plan a :RegulatedAction ;
+:action :share ;
+:sender ex:angelika-smith ;
+:receiver ex:alice-waltz ;
+:resource ex:alice-waltz-treatment-plan-2026-01-08-12-30-00 ;
+:atTime "2026-01-08T12:30:00"^^xsd:dateTime ;
+:numericAtTime 1767875400000 .
+
+############## HIC ###########################
+
+ex:angelika-smith rdf:type hc:Doctor .
+ex:alice-waltz rdf:type hc:Patient .
+
+ex:alice-waltz-lab-test-2026-01-07-10-30-00 rdf:type hc:LabTest ;
+                                            hc:hasPatient ex:alice-waltz ;
+                                            :atTime "2026-01-07T10:30:00"^^xsd:dateTime ;
+                                            :numericAtTime 1767781800000 ;
+                                            hc:hasLabResult ex:alice-waltz-lab-result-2026-01-08-12-30-00 .
+
+ex:alice-waltz-lab-result-2026-01-08-12-30-00  rdf:type hc:LabResult ;
+                                            :atTime "2026-01-08T12:30:00"^^xsd:dateTime ;
+                                            :numericAtTime 1767875400000 .
+
+ex:alice-waltz-treatment-plan-2026-01-08-12-30-00 rdf:type hc:TreatmentPlan ;
+                                                  hc:isBasedOnLabResult ex:alice-waltz-lab-result-2026-01-08-12-30-00 .
+
+
+
+#################################################################
+#    SPARQL
+#################################################################
+
+## startTime
+
+
+@prefix : <http://www.wu.ac.at/2026/obligation-core-model#> .
+@prefix ex: <http://example.org#> .
+@prefix gc: <http://www.wu.ac.at/2026/obligation-core-model#> .
+@prefix hc: <http://wu.ac.at/domain/hospital-inpatient-care#> .
+@prefix gem: <http://www.wu.ac.at/2026/obligation-execution-model#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+CONSTRUCT {
+    ?ta gc:numericStartTime ?time .
+}
+WHERE {
+    ?o rdf:type gc:Obligation ;
+       gc:obligationContent ?ta ;
+       gc:activationCondition ?ac .
+
+    ?ac gc:numericAtTime ?time .
+}
+
+
+
+## deadline
+
+CONSTRUCT {
+    ?ta gc:numericDeadline ?dead .
+}
+WHERE {
+    ?o rdf:type gc:Obligation ;
+       gc:obligationContent ?ta .
+
+    ?ta gc:numericStartTime ?st ;
+        gc:numericDuration ?dur .
+
+    BIND(?st + ?dur AS ?dead)
+}
